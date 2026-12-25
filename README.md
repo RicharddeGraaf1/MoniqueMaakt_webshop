@@ -45,7 +45,7 @@ Open [http://localhost:3000](http://localhost:3000) in je browser.
 
 `BESTELLEN_AAN` in [lib/shop.ts](lib/shop.ts) bepaalt of bezoekers kunnen bestellen. Op `false` is de site een etalage: geen prijzen, winkelwagen, kassa of nieuwe Mollie-betalingen, en bij elk product staat "Nog niet te koop". Op `true` is het weer een webshop.
 
-Berichten uit het contactformulier staan in het admin-paneel onder *Berichten*.
+Berichten uit het contactformulier staan in het admin-paneel onder *Berichten*. Voor een melding per e-mail vul je `CONTACT_EMAIL` (ontvanger) en de `SMTP_`-variabelen in. Bij Gmail is `SMTP_PASS` een [app-wachtwoord](https://myaccount.google.com/apppasswords), niet het gewone wachtwoord.
 
 ## Mollie Setup
 
@@ -68,7 +68,7 @@ De shop draait als Docker-container op Coolify (server apps-1):
 
 - **Database**: PostgreSQL-resource in Coolify.
 - **App**: uit deze repo, build pack *Dockerfile*, poort 3000, health-check op `/api/health`.
-- **Variabelen**: `DATABASE_URL` (interne URL van de database), `MOLLIE_API_KEY`, `APP_URL` (bv. `https://moniquemaakt.nl`), `JWT_SECRET`.
+- **Variabelen**: `DATABASE_URL` (interne URL van de database), `MOLLIE_API_KEY`, `APP_URL` (bv. `https://moniquemaakt.nl`), `JWT_SECRET`, en voor meldingen `CONTACT_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` en `SMTP_PASS`.
 - **Seeden**: in de terminal van de app-container `npm run seed`.
 
 ## Admin Access

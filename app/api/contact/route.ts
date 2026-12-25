@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { contactSchema } from '@/lib/contact'
+import { sendContactNotification } from '@/lib/mail'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +19,8 @@ export async function POST(request: NextRequest) {
 
   try {
     await prisma.contactMessage.create({ data })
+    // Niet op wachten: het bericht is al bewaard, ook als de melding mislukt
+    sendContactNotification(data).catch((error) => console.error('Contact mail error:', error))
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Contact error:', error)
