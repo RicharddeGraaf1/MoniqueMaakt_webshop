@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { prisma } from '@/lib/prisma'
+import { BESTELLEN_AAN } from '@/lib/shop'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,9 +61,13 @@ export default async function Home() {
                     {product.name}
                   </h3>
                   <p className="text-sm text-stone-500 mb-3">{product.category.name}</p>
-                  <p className="text-secondary font-bold text-xl">
-                    €{product.price.toFixed(2)}
-                  </p>
+                  {BESTELLEN_AAN ? (
+                    <p className="text-secondary font-bold text-xl">
+                      €{product.price.toFixed(2)}
+                    </p>
+                  ) : (
+                    <p className="text-stone-500 font-medium">Nog niet te koop</p>
+                  )}
                 </div>
               </Link>
             ))

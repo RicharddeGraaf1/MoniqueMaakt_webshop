@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { prisma } from '@/lib/prisma'
+import { BESTELLEN_AAN } from '@/lib/shop'
 
 export default async function ProductsPage({
   searchParams,
@@ -88,7 +89,7 @@ export default async function ProductsPage({
                     <span className="text-sm">Geen afbeelding</span>
                   </div>
                 )}
-                {product.stock <= 0 && (
+                {BESTELLEN_AAN && product.stock <= 0 && (
                   <div className="absolute top-3 right-3 bg-red-500/90 text-white text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                     Uitverkocht
                   </div>
@@ -100,10 +101,14 @@ export default async function ProductsPage({
                 </h3>
                 <p className="text-sm text-stone-500 mb-3">{product.category.name}</p>
                 <div className="flex justify-between items-center">
-                  <span className="text-xl font-bold text-secondary">
-                    €{product.price.toFixed(2)}
-                  </span>
-                  {product.stock > 0 && (
+                  {BESTELLEN_AAN ? (
+                    <span className="text-xl font-bold text-secondary">
+                      €{product.price.toFixed(2)}
+                    </span>
+                  ) : (
+                    <span className="text-stone-500 font-medium">Nog niet te koop</span>
+                  )}
+                  {BESTELLEN_AAN && product.stock > 0 && (
                     <span className="text-sm text-green-600 font-medium flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full bg-green-500"></span>
                       Op voorraad

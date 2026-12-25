@@ -15,8 +15,8 @@ const lato = Lato({
 });
 
 export const metadata: Metadata = {
-  title: "Monique Maakt Webshop",
-  description: "Een moderne webshop met iDEAL betalingen",
+  title: "Monique Maakt",
+  description: "Handgemaakt vilten speelgoed van Monique",
 };
 
 export default function RootLayout({

@@ -41,6 +41,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in je browser.
 
+## Etalage of webshop
+
+`BESTELLEN_AAN` in [lib/shop.ts](lib/shop.ts) bepaalt of bezoekers kunnen bestellen. Op `false` is de site een etalage: geen prijzen, winkelwagen, kassa of nieuwe Mollie-betalingen, en bij elk product staat "Nog niet te koop". Op `true` is het weer een webshop.
+
+Berichten uit het contactformulier staan in het admin-paneel onder *Berichten*.
+
 ## Mollie Setup
 
 Voor iDEAL betalingen heb je een Mollie account nodig:

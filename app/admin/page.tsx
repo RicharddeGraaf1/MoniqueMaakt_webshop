@@ -23,6 +23,13 @@ export default async function AdminPage() {
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Bestellingen</h2>
           <p className="text-gray-600">Bekijk en beheer alle bestellingen</p>
         </Link>
+        <Link
+          href="/admin/messages"
+          className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition"
+        >
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Berichten</h2>
+          <p className="text-gray-600">Lees berichten uit het contactformulier</p>
+        </Link>
       </div>
     </div>
   )
