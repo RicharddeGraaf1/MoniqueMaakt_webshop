@@ -1,55 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
+import { productSchema, toProductData, uploadedPhotoIds } from '@/lib/product'
 
 export const dynamic = 'force-dynamic'
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+type Context = { params: Promise<{ id: string }> }
+
+function photosOf(product: { image: string | null; images: string[] }): string[] {
+  return product.image ? [product.image, ...product.images] : product.images
+}
+
+export async function PUT(request: NextRequest, { params }: Context) {
+  const user = await getCurrentUser()
+  if (user?.role !== 'admin') {
+    return NextResponse.json({ error: 'Geen toegang' }, { status: 401 })
+  }
+
+  const parsed = productSchema.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Controleer de ingevulde gegevens' }, { status: 400 })
+  }
+
   try {
-    const user = await getCurrentUser()
-    if (!user || user.role !== 'admin') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const { id } = await params
+    const current = await prisma.product.findUnique({ where: { id } })
+    if (!current) {
+      return NextResponse.json({ error: 'Product niet gevonden' }, { status: 404 })
     }
 
-    const body = await request.json()
-    const { name, slug, description, price, image, stock, categoryId } = body
-
-    // Check if slug already exists (excluding current product)
-    const existing = await prisma.product.findFirst({
-      where: {
-        slug,
-        id: { not: params.id },
-      },
-    })
-
-    if (existing) {
-      return NextResponse.json(
-        { error: 'Slug bestaat al' },
-        { status: 400 }
-      )
-    }
-
-    const product = await prisma.product.update({
-      where: { id: params.id },
-      data: {
-        name,
-        slug,
-        description: description || null,
-        price: parseFloat(price),
-        image: image || null,
-        stock: parseInt(stock),
-        categoryId,
-      },
-    })
-
+    const removed = photosOf(current).filter((photo) => !parsed.data.photos.includes(photo))
+    const [product] = await prisma.$transaction([
+      // Het adres van de pagina (slug) blijft gelijk, zodat links blijven werken
+      prisma.product.update({ where: { id }, data: toProductData(parsed.data) }),
+      prisma.productPhoto.deleteMany({ where: { id: { in: uploadedPhotoIds(removed) } } }),
+    ])
     return NextResponse.json(product)
-  } catch (error: any) {
-    if (error.message === 'Unauthorized' || error.message === 'Forbidden') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+  } catch (error) {
     console.error('Update product error:', error)
     return NextResponse.json(
       { error: 'Er ging iets mis bij het bijwerken van het product' },
@@ -58,25 +45,34 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_request: NextRequest, { params }: Context) {
+  const user = await getCurrentUser()
+  if (user?.role !== 'admin') {
+    return NextResponse.json({ error: 'Geen toegang' }, { status: 401 })
+  }
+
   try {
-    const user = await getCurrentUser()
-    if (!user || user.role !== 'admin') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    await prisma.product.delete({
-      where: { id: params.id },
+    const { id } = await params
+    const product = await prisma.product.findUnique({
+      where: { id },
+      include: { _count: { select: { orderItems: true } } },
     })
-
-    return NextResponse.json({ success: true })
-  } catch (error: any) {
-    if (error.message === 'Unauthorized' || error.message === 'Forbidden') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (!product) {
+      return NextResponse.json({ error: 'Product niet gevonden' }, { status: 404 })
     }
+    if (product._count.orderItems > 0) {
+      return NextResponse.json(
+        { error: 'Dit product hoort bij een bestelling en kan niet worden verwijderd' },
+        { status: 409 }
+      )
+    }
+
+    await prisma.$transaction([
+      prisma.product.delete({ where: { id } }),
+      prisma.productPhoto.deleteMany({ where: { id: { in: uploadedPhotoIds(photosOf(product)) } } }),
+    ])
+    return NextResponse.json({ success: true })
+  } catch (error) {
     console.error('Delete product error:', error)
     return NextResponse.json(
       { error: 'Er ging iets mis bij het verwijderen van het product' },
@@ -84,4 +80,3 @@ export async function DELETE(
     )
   }
 }
-

@@ -13,7 +13,7 @@ const checkoutSchema = z.object({
   address: z.string().min(1, 'Adres is verplicht'),
   city: z.string().min(1, 'Stad is verplicht'),
   postal: z.string().min(1, 'Postcode is verplicht'),
-  country: z.string().default('NL'),
+  country: z.string(),
 })
 
 type CheckoutFormData = z.infer<typeof checkoutSchema>
@@ -61,7 +61,7 @@ export default function CheckoutPage() {
 
       if (response.ok && result.paymentUrl) {
         clearCart()
-        window.location.href = result.paymentUrl
+        window.location.assign(result.paymentUrl)
       } else {
         alert(result.error || 'Er ging iets mis bij het aanmaken van de bestelling')
         setIsProcessing(false)

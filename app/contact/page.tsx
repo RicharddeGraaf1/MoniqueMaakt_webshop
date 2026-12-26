@@ -7,11 +7,10 @@ export const metadata: Metadata = {
   title: 'Contact | Monique Maakt',
 }
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: { product?: string | string[] }
+export default async function ContactPage(props: {
+  searchParams: Promise<{ product?: string | string[] }>
 }) {
+  const searchParams = await props.searchParams
   const slug = typeof searchParams.product === 'string' ? searchParams.product : undefined
   const product = slug
     ? await prisma.product.findUnique({ where: { slug }, select: { name: true } })

@@ -47,6 +47,13 @@ model Product {
   orderItems  OrderItem[]
 }
 
+// Foto's die via het beheer zijn geüpload; te bekijken op /api/photos/<id>
+model ProductPhoto {
+  id        String   @id @default(cuid())
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
 model ContactMessage {
   id        String   @id @default(cuid())
   name      String

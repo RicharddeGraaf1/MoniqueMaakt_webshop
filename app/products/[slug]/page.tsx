@@ -5,7 +5,8 @@ import { BESTELLEN_AAN } from '@/lib/shop'
 import AddToCartButton from '@/components/AddToCartButton'
 import ProductGallery from '@/components/ProductGallery'
 
-export default async function ProductPage({ params }: { params: { slug: string } }) {
+export default async function ProductPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const product = await prisma.product.findUnique({
     where: { slug: params.slug },
     include: {

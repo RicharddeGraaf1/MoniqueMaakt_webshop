@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { contactSchema, type ContactFormData } from '@/lib/contact'
@@ -76,7 +77,8 @@ export default function ContactForm({ productName }: { productName?: string }) {
         <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
       <p className="text-sm text-stone-500">
-        Je gegevens worden alleen gebruikt om je bericht te beantwoorden.
+        Je gegevens worden alleen gebruikt om je bericht te beantwoorden. Lees de{' '}
+        <Link href="/privacy" className="underline hover:text-primary">privacyverklaring</Link>.
       </p>
       {error && (
         <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">

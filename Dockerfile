@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:22-alpine
 
 # Prisma heeft openssl nodig; curl voor de health-check van Coolify
 RUN apk add --no-cache openssl curl

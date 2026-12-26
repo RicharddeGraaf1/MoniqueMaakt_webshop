@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import DeleteMessageButton from '@/components/DeleteMessageButton'
 
 export default async function AdminMessagesPage() {
   await requireAdmin()
@@ -35,6 +36,7 @@ export default async function AdminMessagesPage() {
                 </p>
               </div>
               <p className="text-gray-700 whitespace-pre-wrap break-words">{message.message}</p>
+              <DeleteMessageButton id={message.id} name={message.name} />
             </div>
           ))}
         </div>

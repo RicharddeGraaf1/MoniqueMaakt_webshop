@@ -4,25 +4,13 @@ import Link from 'next/link'
 import { ShoppingCart, User, LogOut } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
 import { BESTELLEN_AAN } from '@/lib/shop'
-import { useEffect, useState } from 'react'
 
-export default function Navbar() {
+export default function Navbar({ isLoggedIn, isAdmin }: { isLoggedIn: boolean; isAdmin: boolean }) {
   const itemCount = useCartStore((state) => state.items.length)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-
-  useEffect(() => {
-    // Check if user is logged in by checking for auth token
-    const checkAuth = () => {
-      const token = document.cookie.split('; ').find(row => row.startsWith('auth-token='))
-      setIsLoggedIn(!!token)
-    }
-    checkAuth()
-  }, [])
 
   const handleLogout = async () => {
     const response = await fetch('/api/auth/logout', { method: 'POST' })
     if (response.ok) {
-      setIsLoggedIn(false)
       window.location.href = '/'
     }
   }
@@ -36,7 +24,7 @@ export default function Navbar() {
               Monique Maakt
             </Link>
           </div>
-          <div className="flex items-center space-x-4 sm:space-x-8">
+          <div className="flex items-center space-x-3 sm:space-x-8 text-sm sm:text-base">
             <Link href="/products" className="text-stone-600 hover:text-primary transition-colors font-medium">
               Producten
             </Link>
@@ -61,14 +49,18 @@ export default function Navbar() {
             )}
             {isLoggedIn ? (
               <>
-                <Link href="/orders" className="text-stone-600 hover:text-primary font-medium">
-                  Bestellingen
-                </Link>
-                <Link href="/admin" className="text-stone-600 hover:text-primary font-medium">
-                  Admin
-                </Link>
+                {isAdmin ? (
+                  <Link href="/admin" className="text-stone-600 hover:text-primary font-medium">
+                    Beheer
+                  </Link>
+                ) : (
+                  <Link href="/orders" className="text-stone-600 hover:text-primary font-medium">
+                    Bestellingen
+                  </Link>
+                )}
                 <button
                   onClick={handleLogout}
+                  aria-label="Uitloggen"
                   className="text-stone-600 hover:text-primary flex items-center transition-colors"
                 >
                   <LogOut className="h-5 w-5" />

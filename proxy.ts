@@ -3,7 +3,7 @@ import { BESTELLEN_AAN } from '@/lib/shop'
 
 // Zonder bestellen kan er ook buiten de pagina's om geen betaling worden gestart.
 // De Mollie-webhook valt hier buiten: die is er voor betalingen die al gestart waren.
-export function middleware() {
+export function proxy() {
   if (BESTELLEN_AAN) return NextResponse.next()
 
   return NextResponse.json(

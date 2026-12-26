@@ -3,11 +3,10 @@ import Image from 'next/image'
 import { prisma } from '@/lib/prisma'
 import { BESTELLEN_AAN } from '@/lib/shop'
 
-export default async function ProductsPage({
-  searchParams,
-}: {
-  searchParams: { category?: string }
+export default async function ProductsPage(props: {
+  searchParams: Promise<{ category?: string }>
 }) {
+  const searchParams = await props.searchParams
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
       where: searchParams.category

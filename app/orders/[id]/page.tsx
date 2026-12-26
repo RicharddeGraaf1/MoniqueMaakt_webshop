@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
 import Link from 'next/link'
 
-export default async function OrderPage({ params }: { params: { id: string } }) {
+export default async function OrderPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const user = await requireAuth()
   const order = await prisma.order.findUnique({
     where: { id: params.id },

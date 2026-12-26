@@ -60,7 +60,9 @@ Voor iDEAL betalingen heb je een Mollie account nodig:
 
 De webshop gebruikt Prisma met PostgreSQL. Het schema wordt bijgewerkt met `prisma db push`; in productie gebeurt dat bij het opstarten van de container.
 
-De producten staan in [prisma/seed.ts](prisma/seed.ts). De foto's staan in `public/products/<slug>/` (1.jpg is de hoofdfoto). Opnieuw seeden werkt namen, beschrijvingen, prijzen en foto's bij, maar laat de voorraad staan.
+De producten staan in [prisma/seed.ts](prisma/seed.ts). De foto's staan in `public/products/<slug>/` (1.jpg is de hoofdfoto). Opnieuw seeden werkt namen, beschrijvingen, prijzen en foto's bij, maar laat de voorraad staan. **Let op:** aanpassingen die in het beheer aan deze producten zijn gedaan, worden daarbij overschreven.
+
+Foto's die via het beheer worden geüpload, staan in de database (`ProductPhoto`) en blijven dus bewaard bij een nieuwe deploy.
 
 ## Deployment (Coolify)
 
@@ -73,7 +75,13 @@ De shop draait als Docker-container op Coolify (server apps-1):
 
 ## Admin Access
 
-Standaard wordt er geen admin gebruiker aangemaakt. Registreer een account via de site en zet daarna in de database `role` op `admin` voor die gebruiker. Log daarna opnieuw in: de rol zit in het login-token.
+Standaard wordt er geen admin gebruiker aangemaakt. Registreer een account via `/login` en maak dat daarna beheerder, in de terminal van de app-container:
+
+```bash
+npm run admin -- naam@voorbeeld.nl
+```
+
+Log daarna opnieuw in: de rol zit in het login-token. In het menu staat dan *Beheer*.
 
 ## License
 

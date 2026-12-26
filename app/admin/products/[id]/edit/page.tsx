@@ -3,7 +3,8 @@ import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import ProductForm from '@/components/ProductForm'
 
-export default async function EditProductPage({ params }: { params: { id: string } }) {
+export default async function EditProductPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   await requireAdmin()
 
   const [product, categories] = await Promise.all([

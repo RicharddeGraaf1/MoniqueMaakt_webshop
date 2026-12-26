@@ -2,7 +2,12 @@ import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
+// Zonder eigen geheim zou iedereen een geldig beheerders-token kunnen maken
+function jwtSecret(): string {
+  const secret = process.env.JWT_SECRET
+  if (!secret) throw new Error('JWT_SECRET is niet ingesteld')
+  return secret
+}
 
 export interface TokenPayload {
   userId: string
@@ -19,12 +24,12 @@ export async function verifyPassword(password: string, hashedPassword: string): 
 }
 
 export function generateToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' })
+  return jwt.sign(payload, jwtSecret(), { expiresIn: '7d' })
 }
 
 export async function verifyToken(token: string): Promise<TokenPayload | null> {
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload
+    return jwt.verify(token, jwtSecret()) as TokenPayload
   } catch {
     return null
   }

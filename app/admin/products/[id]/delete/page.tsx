@@ -3,7 +3,8 @@ import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import DeleteProductForm from '@/components/DeleteProductForm'
 
-export default async function DeleteProductPage({ params }: { params: { id: string } }) {
+export default async function DeleteProductPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   await requireAdmin()
 
   const product = await prisma.product.findUnique({
